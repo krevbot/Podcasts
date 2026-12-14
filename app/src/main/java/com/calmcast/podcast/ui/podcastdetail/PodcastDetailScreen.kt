@@ -240,7 +240,7 @@ fun PodcastDetailScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             when {
-                isLoadingEpisodes && episodes.isEmpty() -> {
+                isLoadingEpisodes && displayedEpisodes.isEmpty() -> {
                     item {
                         Box(
                             modifier = Modifier
