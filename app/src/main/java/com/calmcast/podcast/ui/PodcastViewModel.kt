@@ -23,6 +23,8 @@ import com.calmcast.podcast.PlaybackService
 import com.calmcast.podcast.PlaybackError
 import com.calmcast.podcast.api.FeedGoneException
 import com.calmcast.podcast.api.FeedNotFoundException
+import com.calmcast.podcast.data.EpisodeArchiveManager
+import com.calmcast.podcast.data.EpisodeSortOrder
 import com.calmcast.podcast.data.NowPlayingStorage
 import com.calmcast.podcast.data.PodcastSnapshot
 import com.calmcast.podcast.data.PlaybackPosition
@@ -81,6 +83,14 @@ class PodcastViewModel(
         podcastDao,
         playbackPositionDao
     )
+
+    private val episodeArchiveManager = EpisodeArchiveManager(application)
+
+    private val _archivedEpisodes = mutableStateOf<List<Episode>>(emptyList())
+    val archivedEpisodes: State<List<Episode>> = _archivedEpisodes
+
+    private val _showArchivedEpisodes = mutableStateOf(false)
+    val showArchivedEpisodes: State<Boolean> = _showArchivedEpisodes
 
     private val nowPlayingStorage: NowPlayingStorage by lazy {
         (application as CalmCastApplication).nowPlayingStorage
@@ -367,6 +377,55 @@ class PodcastViewModel(
             } else {
                 lastAutoplayContext = AutoplayContext.DOWNLOADS
             }
+        }
+    }
+
+    private fun applyEpisodePreferences(details: PodcastWithEpisodes): PodcastWithEpisodes {
+        val archivedIds = episodeArchiveManager.getArchivedEpisodes(details.podcast.id)
+            .map { it.id }
+            .toSet()
+        val activeEpisodes = details.episodes.filterNot { it.id in archivedIds }
+        val sortedEpisodes = when (settingsManager.getEpisodeSortOrder(details.podcast.id)) {
+            EpisodeSortOrder.NEWEST_FIRST -> activeEpisodes.sortedByDescending { it.publishDateMillis }
+            EpisodeSortOrder.OLDEST_FIRST -> activeEpisodes.sortedBy { it.publishDateMillis }
+        }
+        _archivedEpisodes.value = episodeArchiveManager.getArchivedEpisodes(details.podcast.id)
+        return details.copy(episodes = sortedEpisodes)
+    }
+
+    fun setEpisodeSortOrder(podcastId: String, order: EpisodeSortOrder) {
+        settingsManager.setEpisodeSortOrder(podcastId, order)
+        val details = _currentPodcastDetails.value
+        if (details?.podcast?.id == podcastId) {
+            _currentPodcastDetails.value = applyEpisodePreferences(
+                details.copy(episodes = details.episodes + _archivedEpisodes.value)
+            )
+        }
+    }
+
+    fun setShowArchivedEpisodes(show: Boolean) {
+        _showArchivedEpisodes.value = show
+    }
+
+    fun archiveEpisode(episode: Episode) {
+        episodeArchiveManager.archive(episode)
+        _archivedEpisodes.value = episodeArchiveManager.getArchivedEpisodes(episode.podcastId)
+        val details = _currentPodcastDetails.value
+        if (details?.podcast?.id == episode.podcastId) {
+            _currentPodcastDetails.value = applyEpisodePreferences(
+                details.copy(episodes = details.episodes + episode)
+            )
+        }
+    }
+
+    fun restoreArchivedEpisode(episode: Episode) {
+        episodeArchiveManager.restore(episode.id)
+        _archivedEpisodes.value = episodeArchiveManager.getArchivedEpisodes(episode.podcastId)
+        val details = _currentPodcastDetails.value
+        if (details?.podcast?.id == episode.podcastId) {
+            _currentPodcastDetails.value = applyEpisodePreferences(
+                details.copy(episodes = details.episodes + episode)
+            )
         }
     }
 
@@ -757,9 +816,9 @@ class PodcastViewModel(
                 repository.getPodcastDetails(podcastId).collect { result ->
                     result.onSuccess { podcastWithEpisodes ->
                         if (podcastWithEpisodes != null) {
-                            _currentPodcastDetails.value = podcastWithEpisodes
+                            _currentPodcastDetails.value = applyEpisodePreferences(podcastWithEpisodes)
 
-                            val episodeIds = podcastWithEpisodes.episodes.map { it.id }
+                            val episodeIds = _currentPodcastDetails.value?.episodes?.map { it.id }.orEmpty()
                             val positions = playbackPositionDao.getPlaybackPositions(episodeIds)
                             _playbackPositions.value =
                                 _playbackPositions.value + positions.associateBy { it.episodeId }
@@ -819,9 +878,9 @@ class PodcastViewModel(
                 repository.getPodcastDetails(podcastId).collect { result ->
                     result.onSuccess { podcastWithEpisodes ->
                         if (podcastWithEpisodes != null) {
-                            _currentPodcastDetails.value = podcastWithEpisodes
+                            _currentPodcastDetails.value = applyEpisodePreferences(podcastWithEpisodes)
                             // Load playback positions for the refreshed episodes
-                            val episodeIds = podcastWithEpisodes.episodes.map { it.id }
+                            val episodeIds = _currentPodcastDetails.value?.episodes?.map { it.id }.orEmpty()
                             val positions = playbackPositionDao.getPlaybackPositions(episodeIds)
                             _playbackPositions.value = _playbackPositions.value + positions.associateBy { it.episodeId }
                         }
