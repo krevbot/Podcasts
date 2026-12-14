@@ -92,6 +92,9 @@ class PodcastViewModel(
     private val _showArchivedEpisodes = mutableStateOf(false)
     val showArchivedEpisodes: State<Boolean> = _showArchivedEpisodes
 
+    private val _episodeSortOrder = mutableStateOf(EpisodeSortOrder.NEWEST_FIRST)
+    val episodeSortOrder: State<EpisodeSortOrder> = _episodeSortOrder
+
     private val nowPlayingStorage: NowPlayingStorage by lazy {
         (application as CalmCastApplication).nowPlayingStorage
     }
@@ -381,6 +384,7 @@ class PodcastViewModel(
     }
 
     private fun applyEpisodePreferences(details: PodcastWithEpisodes): PodcastWithEpisodes {
+        _episodeSortOrder.value = settingsManager.getEpisodeSortOrder(details.podcast.id)
         val archivedIds = episodeArchiveManager.getArchivedEpisodes(details.podcast.id)
             .map { it.id }
             .toSet()
@@ -463,7 +467,9 @@ class PodcastViewModel(
         override fun onPlaybackStateChanged(playbackState: Int) {
             _isPlayerReady.value = playbackState == Player.STATE_READY
             _isBuffering.value = playbackState == Player.STATE_BUFFERING
-            if (playbackState == Player.STATE_ENDED && settingsManager.isAutoPlayNextEpisodeEnabledSync()) {
+            if (playbackState == Player.STATE_ENDED) {
+                val completedEpisode = _currentEpisode.value
+                if (settingsManager.isAutoPlayNextEpisodeEnabledSync()) {
                 var handled = false
                 when (lastAutoplayContext) {
                     AutoplayContext.PODCAST -> {
@@ -495,6 +501,8 @@ class PodcastViewModel(
                         }
                     }
                 }
+                }
+                completedEpisode?.let { archiveEpisode(it) }
                 if (handled) {
                     return
                 }
