@@ -469,38 +469,38 @@ class PodcastViewModel(
             _isBuffering.value = playbackState == Player.STATE_BUFFERING
             if (playbackState == Player.STATE_ENDED) {
                 val completedEpisode = _currentEpisode.value
-                if (settingsManager.isAutoPlayNextEpisodeEnabledSync()) {
                 var handled = false
-                when (lastAutoplayContext) {
-                    AutoplayContext.PODCAST -> {
-                        val episodes = _currentPodcastDetails.value?.episodes
-                        val currentId = _currentEpisode.value?.id
-                        val currentIndex = episodes?.indexOfFirst { it.id == currentId } ?: -1
-                        val nextEpisode = if (currentIndex > 0) episodes?.get(currentIndex - 1) else null
-                        if (nextEpisode != null) {
-                            playEpisode(nextEpisode, restart = true, context = AutoplayContext.PODCAST)
-                            handled = true
-                        }
-                    }
-                    AutoplayContext.DOWNLOADS -> {
-                        val downloadsOrdered = _downloads.value
-                            .filter { download ->
-                                download.status.name != "DELETED" &&
-                                        download.episode.id.isNotBlank() &&
-                                        download.episode.title.isNotBlank() &&
-                                        download.episode.audioUrl.isNotBlank()
+                if (settingsManager.isAutoPlayNextEpisodeEnabledSync()) {
+                    when (lastAutoplayContext) {
+                        AutoplayContext.PODCAST -> {
+                            val episodes = _currentPodcastDetails.value?.episodes
+                            val currentId = completedEpisode?.id
+                            val currentIndex = episodes?.indexOfFirst { it.id == currentId } ?: -1
+                            val nextEpisode = if (currentIndex > 0) episodes?.get(currentIndex - 1) else null
+                            if (nextEpisode != null) {
+                                playEpisode(nextEpisode, restart = true, context = AutoplayContext.PODCAST)
+                                handled = true
                             }
-                            .sortedByDescending { it.episode.publishDateMillis }
+                        }
+                        AutoplayContext.DOWNLOADS -> {
+                            val downloadsOrdered = _downloads.value
+                                .filter { download ->
+                                    download.status.name != "DELETED" &&
+                                            download.episode.id.isNotBlank() &&
+                                            download.episode.title.isNotBlank() &&
+                                            download.episode.audioUrl.isNotBlank()
+                                }
+                                .sortedByDescending { it.episode.publishDateMillis }
 
-                        val currentId = _currentEpisode.value?.id
-                        val currentIndex = downloadsOrdered.indexOfFirst { it.episode.id == currentId }
-                        val nextDownload = if (currentIndex > 0) downloadsOrdered.getOrNull(currentIndex - 1) else null
-                        if (nextDownload != null) {
-                            playEpisode(nextDownload.episode, restart = true, context = AutoplayContext.DOWNLOADS)
-                            handled = true
+                            val currentId = completedEpisode?.id
+                            val currentIndex = downloadsOrdered.indexOfFirst { it.episode.id == currentId }
+                            val nextDownload = if (currentIndex > 0) downloadsOrdered.getOrNull(currentIndex - 1) else null
+                            if (nextDownload != null) {
+                                playEpisode(nextDownload.episode, restart = true, context = AutoplayContext.DOWNLOADS)
+                                handled = true
+                            }
                         }
                     }
-                }
                 }
                 completedEpisode?.let { archiveEpisode(it) }
                 if (handled) {
