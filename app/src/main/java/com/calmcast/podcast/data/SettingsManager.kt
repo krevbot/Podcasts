@@ -7,6 +7,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import androidx.core.content.edit
 import com.calmcast.podcast.data.PodcastRepository.Episode
 
+enum class EpisodeSortOrder {
+    NEWEST_FIRST,
+    OLDEST_FIRST
+}
+
 enum class DownloadLocation(val value: String) {
     INTERNAL("internal"),
     EXTERNAL("external")
@@ -207,8 +212,21 @@ class SettingsManager(context: Context) {
         return episode to context
     }
 
+    fun setEpisodeSortOrder(podcastId: String, order: EpisodeSortOrder) {
+        sharedPreferences.edit {
+            putString(KEY_EPISODE_SORT_PREFIX + podcastId, order.name)
+        }
+    }
+
+    fun getEpisodeSortOrder(podcastId: String): EpisodeSortOrder {
+        val stored = sharedPreferences.getString(KEY_EPISODE_SORT_PREFIX + podcastId, EpisodeSortOrder.NEWEST_FIRST.name)
+        return runCatching { EpisodeSortOrder.valueOf(stored ?: EpisodeSortOrder.NEWEST_FIRST.name) }
+            .getOrDefault(EpisodeSortOrder.NEWEST_FIRST)
+    }
+
     companion object {
         private const val PREFS_NAME = "calmcast_settings"
+        private const val KEY_EPISODE_SORT_PREFIX = "episode_sort_order_"
         private const val KEY_PIP = "pip_enabled"
         private const val KEY_SKIP_SECONDS = "skip_seconds"
         private const val KEY_AUTO_DOWNLOAD = "auto_download_enabled"
