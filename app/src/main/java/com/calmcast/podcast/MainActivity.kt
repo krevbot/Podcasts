@@ -61,6 +61,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import com.calmcast.podcast.data.EpisodeSortOrder
 import com.calmcast.podcast.data.PodcastDatabase
 import com.calmcast.podcast.data.PodcastRepository.Episode
 import com.calmcast.podcast.data.SettingsManager
@@ -564,6 +565,15 @@ fun CalmCastApp(pipStateHolder: androidx.compose.runtime.MutableState<Boolean>, 
                             PodcastDetailScreen(
                                 podcast = podcast,
                                 episodes = episodes,
+                                archivedEpisodes = viewModel.archivedEpisodes.value,
+                                showArchivedEpisodes = viewModel.showArchivedEpisodes.value,
+                                episodeSortOrder = viewModel.episodeSortOrder.value,
+                                onShowArchivedEpisodesChange = viewModel::setShowArchivedEpisodes,
+                                onEpisodeSortOrderChange = { order ->
+                                    viewModel.setEpisodeSortOrder(podcast.id, order)
+                                },
+                                onArchiveEpisode = viewModel::archiveEpisode,
+                                onRestoreEpisode = viewModel::restoreArchivedEpisode,
                                 downloads = downloads,
                                 playbackPositions = playbackPositions,
                                 isLoadingEpisodes = isLoadingEpisodes,
