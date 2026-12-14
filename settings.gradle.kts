@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CalmCasts"
+rootProject.name = "Podcasts"
 include(":app")
