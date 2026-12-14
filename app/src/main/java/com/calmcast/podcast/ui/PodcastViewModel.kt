@@ -928,9 +928,9 @@ class PodcastViewModel(
                                     .toSet()
                                 val activeEpisodes = it.filterNot { episode -> episode.id in archivedIds }
                                 var index = 0
-                                val lastSeenEpisode = activeEpisodes.find { ep -> ep.id == podcast.lastSeenEpisodeId }
-                                if (lastSeenEpisode != null) {
-                                    index = activeEpisodes.indexOf(lastSeenEpisode)
+                                val lastSeenIndex = it.indexOfFirst { ep -> ep.id == podcast.lastSeenEpisodeId }
+                                if (lastSeenIndex >= 0) {
+                                    index = it.take(lastSeenIndex).count { ep -> ep.id !in archivedIds }
                                     podcastDao.updateNewEpisodeCount(podcast.id, index)
                                 }
 
