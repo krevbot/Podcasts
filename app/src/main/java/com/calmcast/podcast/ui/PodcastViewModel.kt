@@ -476,7 +476,7 @@ class PodcastViewModel(
                             val episodes = _currentPodcastDetails.value?.episodes
                             val currentId = completedEpisode?.id
                             val currentIndex = episodes?.indexOfFirst { it.id == currentId } ?: -1
-                            val nextEpisode = if (currentIndex > 0) episodes?.get(currentIndex - 1) else null
+                            val nextEpisode = if (currentIndex >= 0) episodes?.getOrNull(currentIndex + 1) else null
                             if (nextEpisode != null) {
                                 playEpisode(nextEpisode, restart = true, context = AutoplayContext.PODCAST)
                                 handled = true
@@ -494,7 +494,7 @@ class PodcastViewModel(
 
                             val currentId = completedEpisode?.id
                             val currentIndex = downloadsOrdered.indexOfFirst { it.episode.id == currentId }
-                            val nextDownload = if (currentIndex > 0) downloadsOrdered.getOrNull(currentIndex - 1) else null
+                            val nextDownload = if (currentIndex >= 0) downloadsOrdered.getOrNull(currentIndex + 1) else null
                             if (nextDownload != null) {
                                 playEpisode(nextDownload.episode, restart = true, context = AutoplayContext.DOWNLOADS)
                                 handled = true
