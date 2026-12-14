@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.Player
 import androidx.media3.common.PlaybackException
@@ -54,6 +55,13 @@ class PlaybackService : MediaSessionService() {
         player.setHandleAudioBecomingNoisy(true)
 
         player.addListener(object : Player.Listener {
+            override fun onAudioBecomingNoisy() {
+                // Be explicit: never let a route change leave podcast audio playing
+                // through the device speaker after headphones are disconnected.
+                Log.i(TAG, "Audio output becoming noisy; pausing playback")
+                player.pause()
+            }
+
             override fun onPlayerError(error: PlaybackException) {
                 errorCallback?.invoke(error)
                 super.onPlayerError(error)
