@@ -923,10 +923,14 @@ class PodcastViewModel(
                             val episodes = repository.getPodcastDetails(podcast.id).first().getOrNull()?.episodes
 
                             episodes?.let {
+                                val archivedIds = episodeArchiveManager.getArchivedEpisodes(podcast.id)
+                                    .map { archived -> archived.id }
+                                    .toSet()
+                                val activeEpisodes = it.filterNot { episode -> episode.id in archivedIds }
                                 var index = 0
-                                val lastSeenEpisode = it.find { ep -> ep.id == podcast.lastSeenEpisodeId }
+                                val lastSeenEpisode = activeEpisodes.find { ep -> ep.id == podcast.lastSeenEpisodeId }
                                 if (lastSeenEpisode != null) {
-                                    index = it.indexOf(lastSeenEpisode)
+                                    index = activeEpisodes.indexOf(lastSeenEpisode)
                                     podcastDao.updateNewEpisodeCount(podcast.id, index)
                                 }
 
@@ -939,7 +943,7 @@ class PodcastViewModel(
                                     }
 
                                     if (shouldDownload) {
-                                        val newEpisodes = it.slice(0 until index)
+                                        val newEpisodes = activeEpisodes.slice(0 until index)
 
                                         newEpisodes.forEach { episode ->
                                             val existingDownload = _downloads.value.find { dl -> dl.episode.id == episode.id }
