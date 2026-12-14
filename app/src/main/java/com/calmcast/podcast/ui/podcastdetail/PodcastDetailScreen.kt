@@ -1,6 +1,7 @@
 package com.calmcast.podcast.ui.podcastdetail
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
 import com.mudita.mmd.components.bottom_sheet.ModalBottomSheetMMD
 import com.calmapps.calmcast.R
+import com.calmcast.podcast.data.EpisodeSortOrder
 import com.calmcast.podcast.data.PlaybackPosition
 import com.calmcast.podcast.data.PodcastRepository.Episode
 import com.calmcast.podcast.data.Podcast
@@ -64,6 +66,13 @@ import com.mudita.mmd.components.progress_indicator.LinearProgressIndicatorMMD
 fun PodcastDetailScreen(
     podcast: Podcast,
     episodes: List<Episode> = emptyList(),
+    archivedEpisodes: List<Episode> = emptyList(),
+    showArchivedEpisodes: Boolean = false,
+    episodeSortOrder: EpisodeSortOrder = EpisodeSortOrder.NEWEST_FIRST,
+    onShowArchivedEpisodesChange: (Boolean) -> Unit = {},
+    onEpisodeSortOrderChange: (EpisodeSortOrder) -> Unit = {},
+    onArchiveEpisode: (Episode) -> Unit = {},
+    onRestoreEpisode: (Episode) -> Unit = {},
     downloads: List<Download> = emptyList(),
     playbackPositions: Map<String, PlaybackPosition> = emptyMap(),
     isLoadingEpisodes: Boolean = false,
@@ -130,6 +139,7 @@ fun PodcastDetailScreen(
     }
 
     val downloadsByEpisodeId = remember(downloads) { downloads.associateBy { it.episode.id } }
+    val displayedEpisodes = if (showArchivedEpisodes) archivedEpisodes else episodes
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -172,7 +182,7 @@ fun PodcastDetailScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Episodes (${episodes.size})",
+                    text = if (showArchivedEpisodes) "Archived (${archivedEpisodes.size})" else "Episodes (${episodes.size})",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -180,6 +190,25 @@ fun PodcastDetailScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(end = 16.dp)
                 ) {
+                    Text(
+                        text = if (showArchivedEpisodes) "Episodes" else "Archived",
+                        fontSize = 12.sp,
+                        modifier = Modifier.clickable { onShowArchivedEpisodesChange(!showArchivedEpisodes) }
+                    )
+                    Spacer(modifier = Modifier.size(10.dp))
+                    if (!showArchivedEpisodes) {
+                        Text(
+                            text = if (episodeSortOrder == EpisodeSortOrder.NEWEST_FIRST) "Newest" else "Oldest",
+                            fontSize = 12.sp,
+                            modifier = Modifier.clickable {
+                                onEpisodeSortOrderChange(
+                                    if (episodeSortOrder == EpisodeSortOrder.NEWEST_FIRST) EpisodeSortOrder.OLDEST_FIRST
+                                    else EpisodeSortOrder.NEWEST_FIRST
+                                )
+                            }
+                        )
+                        Spacer(modifier = Modifier.size(10.dp))
+                    }
                     if (isLoadingEpisodes) {
                         CircularProgressIndicatorMMD(
                             modifier = Modifier
@@ -224,7 +253,7 @@ fun PodcastDetailScreen(
                     }
                 }
 
-                episodes.isEmpty() -> {
+                displayedEpisodes.isEmpty() -> {
                     item {
                         Box(
                             modifier = Modifier
@@ -238,7 +267,7 @@ fun PodcastDetailScreen(
                 }
 
                 else -> {
-                    itemsIndexed(episodes, key = { _, episode -> episode.id }) { index, episode ->
+                    itemsIndexed(displayedEpisodes, key = { _, episode -> episode.id }) { index, episode ->
                         val download = downloadsByEpisodeId[episode.id]
                         val playbackPosition = playbackPositions[episode.id]
                         val isCurrentlyPlaying = episode.id == currentPlayingEpisodeId
@@ -246,7 +275,7 @@ fun PodcastDetailScreen(
                         EpisodeItem(
                             episode = episode,
                             download = download,
-                            isLastItem = index == episodes.lastIndex,
+                            isLastItem = index == displayedEpisodes.lastIndex,
                             playbackPosition = playbackPosition,
                             isCurrentlyPlaying = isCurrentlyPlaying,
                             isBuffering = isBuffering && isCurrentlyPlaying,
@@ -257,6 +286,7 @@ fun PodcastDetailScreen(
                             onCancelClick = { onCancelClick(episode) },
                             onResumeClick = { onResumeClick(episode) },
                             onInfoClick = { selectedEpisodeForInfo = episode }, // Pass event up
+                            onLongClick = { if (showArchivedEpisodes) onRestoreEpisode(episode) else onArchiveEpisode(episode) },
                             removeDividers = removeDividers,
                         )
                     }
@@ -283,6 +313,7 @@ fun EpisodeItem(
     onCancelClick: () -> Unit = {},
     onResumeClick: () -> Unit = {},
     onInfoClick: () -> Unit = {},
+    onLongClick: () -> Unit = {},
     removeDividers: Boolean = false,
     customPaddingValues: PaddingValues? = null
 ) {
@@ -316,7 +347,7 @@ fun EpisodeItem(
     Column(
         modifier = Modifier
             .padding(start = 0.dp, end = 0.dp, top = 0.dp, bottom = 0.dp)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
