@@ -372,7 +372,7 @@ class PodcastViewModel(
                     val details = repository.getPodcastDetails(episode.podcastId).first().getOrNull()
                     if (details != null) {
                         _currentPodcastDetails.value = applyEpisodePreferences(details)
-                        if (_currentArtworkUri.value == null {
+                        if (_currentArtworkUri.value == null) {
                             _currentArtworkUri.value = details.podcast.imageUrl?.toUri()
                         }
                     }
