@@ -297,7 +297,7 @@ fun PodcastDetailScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun EpisodeItem(
     episode: Episode,
