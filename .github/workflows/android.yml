@@ -33,13 +33,34 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Build debug APK and run unit tests
-        run: gradle --no-daemon testDebugUnitTest assembleDebug
+      - name: Prepare release signing key
+        env:
+          PODCASTS_KEYSTORE_BASE64: ${{ secrets.PODCASTS_KEYSTORE_BASE64 }}
+          PODCASTS_KEYSTORE_PASSWORD: ${{ secrets.PODCASTS_KEYSTORE_PASSWORD }}
+          PODCASTS_KEY_ALIAS: ${{ secrets.PODCASTS_KEY_ALIAS }}
+          PODCASTS_KEY_PASSWORD: ${{ secrets.PODCASTS_KEY_PASSWORD }}
+        run: |
+          for name in PODCASTS_KEYSTORE_BASE64 PODCASTS_KEYSTORE_PASSWORD PODCASTS_KEY_ALIAS PODCASTS_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          printf '%s' "$PODCASTS_KEYSTORE_BASE64" | base64 --decode > app/podcasts-release.jks
 
-      - name: Upload debug APK
+      - name: Build APKs and run unit tests
+        env:
+          PODCASTS_KEYSTORE_PASSWORD: ${{ secrets.PODCASTS_KEYSTORE_PASSWORD }}
+          PODCASTS_KEY_ALIAS: ${{ secrets.PODCASTS_KEY_ALIAS }}
+          PODCASTS_KEY_PASSWORD: ${{ secrets.PODCASTS_KEY_PASSWORD }}
+        run: gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease
+
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: Podcasts-debug-apk-${{ github.sha }}
-          path: app/build/outputs/apk/debug/*.apk
+          name: Podcasts-apks-${{ github.sha }}
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
