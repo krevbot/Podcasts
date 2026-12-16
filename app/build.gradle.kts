@@ -43,8 +43,22 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("podcasts-release.jks")
+            storePassword = System.getenv("PODCASTS_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("PODCASTS_KEY_ALIAS")
+            keyPassword = System.getenv("PODCASTS_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
+            // CI places the private keystore here before assembling release.
+            // Local debug builds remain usable without the release keystore.
+            if (file("podcasts-release.jks").exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
