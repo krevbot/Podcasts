@@ -55,6 +55,10 @@ jobs:
           PODCASTS_KEY_PASSWORD: ${{ secrets.PODCASTS_KEY_PASSWORD }}
         run: gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease
 
+      - name: Remove signing keystore from runner
+        if: always()
+        run: rm -f app/podcasts-release.jks
+
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
