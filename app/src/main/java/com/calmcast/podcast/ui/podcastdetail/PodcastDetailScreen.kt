@@ -149,7 +149,7 @@ fun PodcastDetailScreen(
         val anchor = selectionAnchor ?: return
         selectedEpisodeIds = displayedEpisodes.filter { episode ->
             if (older) episode.publishDateMillis < anchor.publishDateMillis else episode.publishDateMillis > anchor.publishDateMillis
-        }.map { it.id }.toSet() + anchor.id
+        }.map { it.id }.toSet()
     }
     fun clearSelection() { selectedEpisodeIds = emptySet(); selectionAnchorId = null }
 
