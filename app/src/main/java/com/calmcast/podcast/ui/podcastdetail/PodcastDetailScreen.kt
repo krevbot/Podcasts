@@ -141,6 +141,17 @@ fun PodcastDetailScreen(
 
     val downloadsByEpisodeId = remember(downloads) { downloads.associateBy { it.episode.id } }
     val displayedEpisodes = if (showArchivedEpisodes) archivedEpisodes else episodes
+    var selectedEpisodeIds by remember(podcast.id, showArchivedEpisodes) { mutableStateOf<Set<String>>(emptySet()) }
+    var selectionAnchorId by remember(podcast.id, showArchivedEpisodes) { mutableStateOf<String?>(null) }
+    val isSelectionMode = selectedEpisodeIds.isNotEmpty()
+    val selectionAnchor = displayedEpisodes.firstOrNull { it.id == selectionAnchorId }
+    fun selectRelativeToAnchor(older: Boolean) {
+        val anchor = selectionAnchor ?: return
+        selectedEpisodeIds = displayedEpisodes.filter { episode ->
+            if (older) episode.publishDateMillis < anchor.publishDateMillis else episode.publishDateMillis > anchor.publishDateMillis
+        }.map { it.id }.toSet() + anchor.id
+    }
+    fun clearSelection() { selectedEpisodeIds = emptySet(); selectionAnchorId = null }
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -233,6 +244,22 @@ fun PodcastDetailScreen(
             HorizontalDividerMMD(thickness = 3.dp)
         }
 
+        if (isSelectionMode && !showArchivedEpisodes) {
+            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(selectedEpisodeIds.size.toString() + " selected", fontWeight = FontWeight.SemiBold)
+                Text("Older", modifier = Modifier.clickable { selectRelativeToAnchor(true) })
+                Text("Newer", modifier = Modifier.clickable { selectRelativeToAnchor(false) })
+                Text("All", modifier = Modifier.clickable { selectedEpisodeIds = displayedEpisodes.map { it.id }.toSet() })
+                Text("Cancel", modifier = Modifier.clickable { clearSelection() })
+            }
+            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
+                Text("Archive selected (" + selectedEpisodeIds.size + ")", fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
+                    episodes.filter { it.id in selectedEpisodeIds }.forEach(onArchiveEpisode)
+                    clearSelection()
+                })
+            }
+        }
+
         LazyColumnMMD(
             modifier = Modifier
                 .weight(1f)
@@ -280,14 +307,26 @@ fun PodcastDetailScreen(
                             playbackPosition = playbackPosition,
                             isCurrentlyPlaying = isCurrentlyPlaying,
                             isBuffering = isBuffering && isCurrentlyPlaying,
-                            onClick = { onEpisodeClick(episode) },
+                            isSelected = episode.id in selectedEpisodeIds,
+                            isSelectionMode = isSelectionMode,
+                            onClick = {
+                                if (isSelectionMode) {
+                                    selectedEpisodeIds = if (episode.id in selectedEpisodeIds) selectedEpisodeIds - episode.id else selectedEpisodeIds + episode.id
+                                    if (selectedEpisodeIds.isEmpty()) selectionAnchorId = null
+                                } else onEpisodeClick(episode)
+                            },
                             onDownloadClick = { onDownloadClick(episode) },
                             onDeleteClick = { onDeleteClick(episode) },
                             onPauseClick = { onPauseClick(episode) },
                             onCancelClick = { onCancelClick(episode) },
                             onResumeClick = { onResumeClick(episode) },
                             onInfoClick = { selectedEpisodeForInfo = episode }, // Pass event up
-                            onLongClick = { if (showArchivedEpisodes) onRestoreEpisode(episode) else onArchiveEpisode(episode) },
+                            onLongClick = {
+                                if (showArchivedEpisodes) onRestoreEpisode(episode) else {
+                                    if (!isSelectionMode) selectionAnchorId = episode.id
+                                    selectedEpisodeIds = selectedEpisodeIds + episode.id
+                                }
+                            },
                             removeDividers = removeDividers,
                         )
                     }
@@ -306,6 +345,8 @@ fun EpisodeItem(
     playbackPosition: PlaybackPosition?,
     isCurrentlyPlaying: Boolean,
     isBuffering: Boolean = false,
+    isSelected: Boolean = false,
+    isSelectionMode: Boolean = false,
     showPodcastName: Boolean = false,
     onClick: () -> Unit = {},
     onDownloadClick: () -> Unit = {},
@@ -459,6 +500,7 @@ fun EpisodeItem(
                         )
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (isSelectionMode) Text(if (isSelected) "☑" else "□", fontSize = 20.sp, modifier = Modifier.padding(end = 8.dp))
                         Text(
                             text = episode.title,
                             fontSize = 18.sp,
