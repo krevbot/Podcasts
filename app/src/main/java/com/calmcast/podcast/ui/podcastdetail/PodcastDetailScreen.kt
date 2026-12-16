@@ -73,6 +73,7 @@ fun PodcastDetailScreen(
     onShowArchivedEpisodesChange: (Boolean) -> Unit = {},
     onEpisodeSortOrderChange: (EpisodeSortOrder) -> Unit = {},
     onArchiveEpisode: (Episode) -> Unit = {},
+    onArchiveEpisodes: (List<Episode>) -> Unit = {},
     onRestoreEpisode: (Episode) -> Unit = {},
     downloads: List<Download> = emptyList(),
     playbackPositions: Map<String, PlaybackPosition> = emptyMap(),
@@ -254,7 +255,8 @@ fun PodcastDetailScreen(
             }
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
                 Text("Archive selected (" + selectedEpisodeIds.size + ")", fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
-                    episodes.filter { it.id in selectedEpisodeIds }.forEach(onArchiveEpisode)
+                    val selectedEpisodes = episodes.filter { it.id in selectedEpisodeIds }
+                    onArchiveEpisodes(selectedEpisodes)
                     clearSelection()
                 })
             }
