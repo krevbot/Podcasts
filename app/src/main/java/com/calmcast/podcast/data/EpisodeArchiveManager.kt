@@ -31,11 +31,19 @@ class EpisodeArchiveManager(context: Context) {
     }
 
     @Synchronized
-    fun archive(episode: Episode) {
-        val archived = getArchivedEpisodes().filterNot { it.id == episode.id }.toMutableList()
-        archived.add(0, episode)
+    fun archive(episode: Episode) = archiveAll(listOf(episode))
+
+    /** Archives a batch with one read, one serialization, and one preference write. */
+    @Synchronized
+    fun archiveAll(episodes: List<Episode>) {
+        if (episodes.isEmpty()) return
+        val archivedById = LinkedHashMap<String, Episode>()
+        getArchivedEpisodes().forEach { archivedById[it.id] = it }
+        episodes.asReversed().forEach { archivedById[it.id] = it }
+        val updated = episodes.asReversed().map { it.id }.distinct().mapNotNull { archivedById[it] } +
+            archivedById.values.filterNot { existing -> episodes.any { it.id == existing.id } }
         preferences.edit()
-            .putString(KEY_ARCHIVED_EPISODES, gson.toJson(archived))
+            .putString(KEY_ARCHIVED_EPISODES, gson.toJson(updated))
             .apply()
     }
 
