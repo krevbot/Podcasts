@@ -33,7 +33,7 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      # Requires the four PODCASTS_* repository Actions secrets.
+      # Validate the repository signing secrets before building.
       - name: Prepare release signing key
         env:
           PODCASTS_KEYSTORE_BASE64: ${{ secrets.PODCASTS_KEYSTORE_BASE64 }}
