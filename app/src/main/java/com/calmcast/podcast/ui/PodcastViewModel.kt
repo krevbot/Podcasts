@@ -411,13 +411,19 @@ class PodcastViewModel(
         _showArchivedEpisodes.value = show
     }
 
-    fun archiveEpisode(episode: Episode) {
-        episodeArchiveManager.archive(episode)
-        _archivedEpisodes.value = episodeArchiveManager.getArchivedEpisodes(episode.podcastId)
+    fun archiveEpisode(episode: Episode) = archiveEpisodes(listOf(episode))
+
+    fun archiveEpisodes(episodes: List<Episode>) {
+        if (episodes.isEmpty()) return
+        val podcastId = episodes.first().podcastId
+        val samePodcastEpisodes = episodes.filter { it.podcastId == podcastId }.distinctBy { it.id }
+        if (samePodcastEpisodes.isEmpty()) return
+        episodeArchiveManager.archiveAll(samePodcastEpisodes)
+        _archivedEpisodes.value = episodeArchiveManager.getArchivedEpisodes(podcastId)
         val details = _currentPodcastDetails.value
-        if (details?.podcast?.id == episode.podcastId) {
+        if (details?.podcast?.id == podcastId) {
             _currentPodcastDetails.value = applyEpisodePreferences(
-                details.copy(episodes = details.episodes + episode)
+                details.copy(episodes = details.episodes + samePodcastEpisodes)
             )
         }
     }
