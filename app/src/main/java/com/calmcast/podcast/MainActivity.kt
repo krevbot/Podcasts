@@ -573,6 +573,7 @@ fun CalmCastApp(pipStateHolder: androidx.compose.runtime.MutableState<Boolean>, 
                                     viewModel.setEpisodeSortOrder(podcast.id, order)
                                 },
                                 onArchiveEpisode = viewModel::archiveEpisode,
+                                onArchiveEpisodes = viewModel::archiveEpisodes,
                                 onRestoreEpisode = viewModel::restoreArchivedEpisode,
                                 downloads = downloads,
                                 playbackPositions = playbackPositions,
