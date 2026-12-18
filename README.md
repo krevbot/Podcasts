@@ -1,93 +1,115 @@
-<img align="left" src="logo.svg" width="100" height="100" alt="CalmCast Logo">
-<a href="https://www.buymeacoffee.com/davidraywilson" target="_blank">
-  <img align="right" src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="41" width="174">
-</a>
+# Podcasts
 
-<br clear="all" />
+A minimal, mindful podcast app for Android, designed with a focus on simplicity, privacy, and distraction-free listening—especially on e-ink devices like the Mudita Kompakt.
 
-# CalmCast
+Built on the foundation of [CalmCast](https://github.com/davidraywilson/CalmCast), Podcasts continues the original project's goal of making technology useful again while adding features for listeners who want more control over their podcast libraries.
 
-CalmCast is a minimal mindful podcast app built to work on de-googled E-ink devices utilizing the Mudita Mindful Design library.
+> "Let's make technology useful again."
 
-"Let's make technology useful again."
+## What is Podcasts?
 
-## Screenshots
+Podcasts is a lightweight podcast player built with Kotlin and Jetpack Compose. It is designed to make discovering, organizing, and listening to podcasts straightforward without unnecessary distractions.
 
-<table>
-<tr>
-<td><img src="CalmCast%20Screens/Screenshot_20251121-170448.png"></td>
-<td><img src="CalmCast%20Screens/Screenshot_20251121-170457.png"></td>
-<td><img src="CalmCast%20Screens/Screenshot_20251121-170508.png"></td>
-<td><img src="CalmCast%20Screens/Screenshot_20251121-170521.png"></td>
-</tr>
-<tr>
-<td><img src="CalmCast%20Screens/Screenshot_20251121-170525.png"></td>
-<td><img src="CalmCast%20Screens/Screenshot_20251121-170555.png"></td>
-<td><img src="CalmCast%20Screens/Screenshot_20251121-170601.png"></td>
-<td><img src="CalmCast%20Screens/Screenshot_20251121-170611.png"></td>
-</tr>
-<tr>
-<td><img src="CalmCast%20Screens/Screenshot_20251121-170615.png"></td>
-</tr>
-</table>
+The interface prioritizes focused listening and works particularly well on minimalist Android devices and e-ink screens.
 
-## What is CalmCast?
-CalmCast keeps podcasting calm. It’s thoughtfully designed with Kotlin and Jetpack Compose to prioritize your attention, privacy, and time. No accounts, no analytics, no dark patterns—just your shows, your choices.
+No account is required. Your subscriptions, listening preferences, and episode organization are managed locally on your device.
 
-## Core principles (Mudita Mindful Design)
-- Simplicity: One clear purpose per screen; no feature bloat
-- Privacy: No tracking, no data monetization, no third‑party analytics
-- Intention: Tools that support deliberate listening, not habit loops
-- Focus: Clean UI that stays out of your way
-- Offline‑first: Robust downloads reduce dependency on connectivity
+## Core principles
 
-## Highlights
-- Browse and subscribe to shows in a focused library
-- Thoughtful discovery via search (no algorithmic manipulation)
-- Complete episode archives with rich details
-- Offline listening with pause/resume downloads
-- Download management to free space and stay organized
-- Sleep timer for mindful listening sessions
+- **Simplicity:** Clear screens and straightforward controls.
+- **Privacy:** No account requirement, advertising, or unnecessary tracking.
+- **Intention:** A listening experience that puts you in control of what you hear and when.
+- **Focus:** A clean interface designed to stay out of the way.
+- **Offline listening:** Download episodes for listening without an internet connection.
+- **Organization:** Tools to keep your podcast library manageable, even when subscriptions contain hundreds of episodes.
 
-## Why it matters
-- Privacy‑first: Everything stays on your device; preferences are stored locally
-- Distraction‑free: No ads, no pushy prompts, no engagement targets
-- Reliable: Resume interrupted downloads and listen without network access
+## Features
 
-## Tech stack (for the curious)
-- Language: Kotlin 1.9+
-- UI: Jetpack Compose + Material Design 3
-- Navigation: Jetpack Navigation Compose
-- Architecture: MVVM + StateFlow
-- Persistence: Room
-- Downloads: AndroidDownloadManager (with resume)
-- Android: Min SDK 24, Target SDK 34
+### Podcast library
+- Browse and manage subscribed podcasts.
+- Discover podcasts through search.
+- View podcast details and available episodes.
+- Refresh feeds to check for new episodes.
 
-## Privacy & data
-- No account required
-- No data collection or transmission
-- No tracking or analytics
-- All preferences are stored locally on‑device
+### Episode management
+- Sort episodes by newest or oldest.
+- Archive individual episodes.
+- Select and archive multiple episodes at once.
+- Archive episodes in bulk using an episode as a starting point, selecting older or newer episodes, or choosing all available episodes.
+- Browse archived episodes separately.
+- Restore archived episodes to the active episode list.
+- Keep archived episodes from reappearing during feed refreshes.
 
-### Download behavior
-- Resume support for interrupted downloads
-- Reliable background download management
-- Automatic cleanup of corrupted records
+### Listening
+- Play and pause episodes.
+- Resume listening.
+- Download episodes for offline playback.
+- Manage episode downloads.
+- Use the sleep timer for timed listening sessions.
 
-## Roadmap
-- Additional api sources for user preference
-- Bookmarking
-- Queue
-- Playlist
-- Accessibility improvements
+## Designed for mindful listening
+
+Podcasts is especially suited to devices where a conventional smartphone experience can feel unnecessarily busy.
+
+The goal is not to recreate every feature of a full-featured podcast platform. It's to provide the essentials in a thoughtful, usable package.
+
+Whether you're listening to a few favorite shows or managing a library with hundreds of episodes, the app is designed to keep the experience simple and intentional.
+
+## Privacy and data
+
+Podcasts does not require an account.
+
+- No advertising.
+- No account-based profile.
+- No unnecessary tracking or analytics.
+- Subscriptions, preferences, and archive information are stored locally on the device.
+
+The app does use network access to search for podcasts, retrieve RSS feeds, and download episodes. Podcast providers and feed hosts may therefore receive ordinary requests when you use those features.
+
+## Technology
+
+- **Language:** Kotlin
+- **UI:** Jetpack Compose
+- **Architecture:** MVVM
+- **State management:** StateFlow
+- **Persistence:** Room and local preferences
+- **Playback:** Android media playback framework
+- **Platform:** Android
 
 ## For developers
-Want to build from source?
-- Requirements: Android Studio (Arctic Fox or newer), JDK 11+, Android SDK 34+, device/emulator API 24+
-- Quick start: clone → open in Android Studio → Build → Run
+
+### Requirements
+- Android Studio
+- JDK compatible with the project's Gradle configuration
+- Android SDK
+- Android device or emulator
+
+### Build from source
+
+1. Clone the repository.
+2. Open the project in Android Studio.
+3. Allow Gradle to sync.
+4. Build and run the app on an Android device or emulator.
+
+The project is primarily developed and tested with the Mudita Kompakt in mind.
 
 ## Contributing
-Contributions are welcome—please align with the core principles of simplicity, privacy, and focus. Test on supported Android versions.
+
+Contributions, bug reports, and suggestions are welcome.
+
+Please keep proposed changes aligned with the project's priorities:
+
+- Simplicity over unnecessary complexity.
+- Privacy over data collection.
+- Useful features over engagement-driven design.
+- Reliable behavior on minimalist and e-ink devices.
+
+## Acknowledgments
+
+Podcasts is based on [CalmCast](https://github.com/davidraywilson/CalmCast), originally created by David Ray Wilson.
+
+The original project provided the foundation for this app, including its focus on mindful design and e-ink devices.
 
 ## License
-GPL‑3.0 (see `LICENSE`).
+
+This project is licensed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE) for details.
