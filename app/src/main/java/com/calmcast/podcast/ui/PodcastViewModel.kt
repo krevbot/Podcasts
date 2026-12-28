@@ -463,10 +463,33 @@ class PodcastViewModel(
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             _isPlaying.value = isPlaying
             if (isPlaying) {
+                // Playback can be started by an external media button (for example,
+                // when wired headphones are connected). Bring the player controls
+                // into view so playback never starts without an accessible UI.
+                if (_currentEpisode.value != null) {
+                    _showFullPlayer.value = true
+                }
                 startPositionUpdates()
             } else {
                 stopPositionUpdates()
-                persistSnapshot()
+
+                // Read the position directly from the player before saving. The
+                // periodic UI position ticker may be up to 500 ms behind, and a
+                // pause event is the best opportunity to persist the exact value.
+                val position = mediaController?.currentPosition
+                    ?: _currentPosition.longValue
+                if (position >= 0L) {
+                    _currentPosition.longValue = position
+                }
+                val episodeId = _currentEpisode.value?.id
+                if (episodeId != null && position > 0L) {
+                    viewModelScope.launch(Dispatchers.IO) {
+                        repository.savePlaybackPosition(episodeId, position)
+                        persistSnapshot()
+                    }
+                } else {
+                    persistSnapshot()
+                }
             }
         }
 
