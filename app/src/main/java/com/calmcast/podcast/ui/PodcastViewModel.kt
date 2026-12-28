@@ -214,7 +214,7 @@ class PodcastViewModel(
     private var searchJob: Job? = null
     private var sleepTimerJob: Job? = null
     private var lastSaveTime: Long = 0L
-    private val SAVE_INTERVAL_MS = 10000L // 10 seconds
+    private val SAVE_INTERVAL_MS = 5000L // 5 seconds; limit position loss after an abrupt app close
 
     private enum class AutoplayContext {
         PODCAST,
