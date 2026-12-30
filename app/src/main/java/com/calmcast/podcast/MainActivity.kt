@@ -3,6 +3,7 @@ package com.calmcast.podcast
 import android.annotation.SuppressLint
 import android.app.Application
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
@@ -104,6 +105,8 @@ val navItems = listOf(
 
 class MainActivity : ComponentActivity() {
 
+    companion object { private const val PLAYER_DIAG_TAG = "PodcastPlayerDiag" }
+
     private val pipStateHolder = mutableStateOf(false)
     private lateinit var settingsManager: SettingsManager
     private var isPlayingFlag: Boolean = false
@@ -125,10 +128,22 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        Log.d(PLAYER_DIAG_TAG, "MainActivity.onResume")
         refreshCallback?.invoke()
     }
 
+    override fun onPause() {
+        Log.d(PLAYER_DIAG_TAG, "MainActivity.onPause")
+        super.onPause()
+    }
+
+    override fun onStop() {
+        Log.d(PLAYER_DIAG_TAG, "MainActivity.onStop")
+        super.onStop()
+    }
+
     override fun onUserLeaveHint() {
+        Log.d(PLAYER_DIAG_TAG, "MainActivity.onUserLeaveHint isPlaying=$isPlayingFlag")
         super.onUserLeaveHint()
         attemptEnterPictureInPictureMode()
     }
@@ -197,6 +212,11 @@ fun CalmCastApp(pipStateHolder: androidx.compose.runtime.MutableState<Boolean>, 
             activity?.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
+    LaunchedEffect(Unit) {
+        snapshotFlow { viewModel.showFullPlayer.value }
+            .collect { visible -> Log.d("PodcastPlayerDiag", "Compose full-player visibility changed: $visible") }
+    }
+
     val navController = rememberNavController()
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -698,6 +718,7 @@ fun CalmCastApp(pipStateHolder: androidx.compose.runtime.MutableState<Boolean>, 
 
             if (viewModel.showFullPlayer.value) {
                 BackHandler {
+                    Log.w("PodcastPlayerDiag", "BackHandler invoked while full player visible")
                     viewModel.minimizePlayer()
                 }
                 FullPlayerScreen(
@@ -705,10 +726,16 @@ fun CalmCastApp(pipStateHolder: androidx.compose.runtime.MutableState<Boolean>, 
                     artworkUrl = viewModel.currentArtworkUri.value?.toString(),
                     isPlaying = viewModel.isPlaying.value,
                     isLoading = viewModel.isBuffering.value,
-                    onPlayPauseClick = { viewModel.togglePlayPause() },
+                    onPlayPauseClick = {
+                        Log.d("PodcastPlayerDiag", "FullPlayerScreen pause/play control clicked")
+                        viewModel.togglePlayPause()
+                    },
                     onSeekForward = { viewModel.seekForward() },
                     onSeekBackward = { viewModel.seekBackward() },
-                    onMinimizeClick = { viewModel.minimizePlayer() },
+                    onMinimizeClick = {
+                        Log.d("PodcastPlayerDiag", "FullPlayerScreen minimize control clicked")
+                        viewModel.minimizePlayer()
+                    },
                     currentPosition = viewModel.currentPosition.value,
                     duration = viewModel.duration.value,
                     onSeek = { positionMs -> viewModel.seekTo(positionMs) },
