@@ -73,6 +73,7 @@ class PodcastViewModel(
 
     companion object {
         private const val TAG = "PodcastViewModel"
+        private const val PLAYER_DIAG_TAG = "PodcastPlayerDiag"
         private const val SEARCH_DEBOUNCE_MS = 500L
     }
 
@@ -461,6 +462,7 @@ class PodcastViewModel(
 
     private inner class PlayerListener : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            Log.d(PLAYER_DIAG_TAG, "PlayerListener.onIsPlayingChanged($isPlaying) full=${_showFullPlayer.value} episode=${_currentEpisode.value?.id} position=${mediaController?.currentPosition} state=${mediaController?.playbackState}")
             _isPlaying.value = isPlaying
             if (isPlaying) {
                 // Playback can be started by an external media button (for example,
@@ -494,6 +496,7 @@ class PodcastViewModel(
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
+            Log.d(PLAYER_DIAG_TAG, "PlayerListener.onPlaybackStateChanged($playbackState) full=${_showFullPlayer.value} playing=${mediaController?.isPlaying} episode=${_currentEpisode.value?.id}")
             _isPlayerReady.value = playbackState == Player.STATE_READY
             _isBuffering.value = playbackState == Player.STATE_BUFFERING
             if (playbackState == Player.STATE_ENDED) {
@@ -544,6 +547,7 @@ class PodcastViewModel(
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            Log.d(PLAYER_DIAG_TAG, "PlayerListener.onMediaItemTransition(mediaId=${mediaItem?.mediaId}, reason=$reason) full=${_showFullPlayer.value}")
             handleMediaItemChange(mediaItem)
         }
     }
@@ -1103,6 +1107,7 @@ class PodcastViewModel(
     }
 
     fun togglePlayPause() {
+        Log.d(PLAYER_DIAG_TAG, "togglePlayPause() before playing=${_isPlaying.value} full=${_showFullPlayer.value} position=${mediaController?.currentPosition} state=${mediaController?.playbackState}")
         if (_isPlaying.value) {
             mediaController?.pause()
         } else {
@@ -1149,10 +1154,12 @@ class PodcastViewModel(
     }
 
     fun showFullPlayer() {
+        Log.d(PLAYER_DIAG_TAG, "showFullPlayer() called; was=${_showFullPlayer.value}")
         _showFullPlayer.value = true
     }
 
     fun minimizePlayer() {
+        Log.w(PLAYER_DIAG_TAG, "minimizePlayer() called; was=${_showFullPlayer.value} playing=${_isPlaying.value} position=${mediaController?.currentPosition}", Throwable("minimizePlayer call stack"))
         _showFullPlayer.value = false
     }
 
