@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.calmcast.podcast.data.DownloadLocation
+import com.calmapps.calmcast.BuildConfig
 import com.calmcast.podcast.ui.common.DashedDivider
 import com.mudita.mmd.components.lazy.LazyColumnMMD
 import com.mudita.mmd.components.tabs.PrimaryTabRowMMD
@@ -58,7 +59,7 @@ fun SettingsScreen(
     val skipOptions = listOf(5, 10, 15, 30)
     val sleepTimerOptions = listOf(5, 10, 15, 30, 45, 60)
     val downloadLocationOptions = listOf(DownloadLocation.INTERNAL, DownloadLocation.EXTERNAL)
-    val tabOptions = listOf("Player", "Downloads", "UI")
+    val tabOptions = listOf("Player", "Downloads", "UI", "About")
     var selectedTab by remember { mutableIntStateOf(0) }
     
     // Local state to track playback speed for UI updates
@@ -406,7 +407,29 @@ fun SettingsScreen(
                         }
                     }
                 }
+                if (selectedTab == 3) {
+                    item {
+                        Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 16.dp)) {
+                            TextMMD(text = "Podcasts", fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                            TextMMD(text = "App information", fontSize = 14.sp)
+                        }
+                    }
+                    item { VersionInfoRow("Version", BuildConfig.VERSION_NAME, removeHorizontalDividers) }
+                    item { VersionInfoRow("Version code", BuildConfig.VERSION_CODE.toString(), removeHorizontalDividers) }
+                    item { VersionInfoRow("Build type", BuildConfig.BUILD_TYPE, removeHorizontalDividers) }
+                    item { VersionInfoRow("Source revision", BuildConfig.GIT_COMMIT.take(7), removeHorizontalDividers) }
+                    item { VersionInfoRow("Built", BuildConfig.BUILD_TIMESTAMP, removeHorizontalDividers) }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun VersionInfoRow(label: String, value: String, hideDivider: Boolean) {
+    Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
+        TextMMD(text = label, fontSize = 14.sp)
+        TextMMD(text = value, fontSize = 16.sp)
+    }
+    if (!hideDivider) DashedDivider(modifier = Modifier.padding(start = 16.dp), thickness = 1.dp)
 }
