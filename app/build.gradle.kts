@@ -36,8 +36,6 @@ android {
         targetSdk = 35
         versionCode = 6
         versionName = "1.1.4"
-        buildConfigField("String", "GIT_COMMIT", "\"${System.getenv("GITHUB_SHA") ?: "local"}\"")
-        buildConfigField("String", "BUILD_TIMESTAMP", "\"${java.time.Instant.now().toString()}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
