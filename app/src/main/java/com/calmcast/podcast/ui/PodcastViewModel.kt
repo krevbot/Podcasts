@@ -540,7 +540,16 @@ class PodcastViewModel(
                 }
             }
 
-            if (playbackState == Player.STATE_IDLE || playbackState == Player.STATE_ENDED) {
+            // A paused player can report STATE_IDLE on some devices even while
+            // retaining its current media item. Keep the episode in that case so
+            // FullPlayerScreen remains visible and the user can resume playback.
+            // Only clear the current episode when the player has no media item,
+            // or when the episode has genuinely reached the end.
+            val hasCurrentMediaItem = (mediaController?.mediaItemCount ?: 0) > 0
+            if (playbackState == Player.STATE_ENDED ||
+                (playbackState == Player.STATE_IDLE && !hasCurrentMediaItem)
+            ) {
+                Log.d(PLAYER_DIAG_TAG, "Clearing current episode: state=$playbackState hasCurrentMediaItem=$hasCurrentMediaItem full=${_showFullPlayer.value}")
                 _currentEpisode.value = null
                 stopPositionUpdates()
             }
