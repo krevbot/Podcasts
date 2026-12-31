@@ -11,7 +11,7 @@
         <domain includeSubdomains="true">content.blubrry.com</domain>
         <trust-anchors>
             <certificates src="system" />
-            <certificates src="@raw/globalsign_r6" />
+            <certificates src="@raw/globalsign_r46" />
         </trust-anchors>
     </domain-config>
 </network-security-config>
