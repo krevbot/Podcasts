@@ -417,8 +417,6 @@ fun SettingsScreen(
                     item { VersionInfoRow("Version", BuildConfig.VERSION_NAME, removeHorizontalDividers) }
                     item { VersionInfoRow("Version code", BuildConfig.VERSION_CODE.toString(), removeHorizontalDividers) }
                     item { VersionInfoRow("Build type", BuildConfig.BUILD_TYPE, removeHorizontalDividers) }
-                    item { VersionInfoRow("Source revision", BuildConfig.GIT_COMMIT.take(7), removeHorizontalDividers) }
-                    item { VersionInfoRow("Built", BuildConfig.BUILD_TIMESTAMP, removeHorizontalDividers) }
                 }
             }
         }
