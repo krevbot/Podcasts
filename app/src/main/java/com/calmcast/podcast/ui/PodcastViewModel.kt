@@ -496,7 +496,7 @@ class PodcastViewModel(
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
-            Log.d(PLAYER_DIAG_TAG, "PlayerListener.onPlaybackStateChanged($playbackState) full=${_showFullPlayer.value} playing=${mediaController?.isPlaying} episode=${_currentEpisode.value?.id}")
+            Log.d(PLAYER_DIAG_TAG, "PlayerListener.onPlaybackStateChanged($playbackState) full=${_showFullPlayer.value} playing=${mediaController?.isPlaying} playWhenReady=${mediaController?.playWhenReady} items=${mediaController?.mediaItemCount} episode=${_currentEpisode.value?.id}")
             _isPlayerReady.value = playbackState == Player.STATE_READY
             _isBuffering.value = playbackState == Player.STATE_BUFFERING
             if (playbackState == Player.STATE_ENDED) {
@@ -653,12 +653,14 @@ class PodcastViewModel(
     }
 
     private fun initializeMediaController() {
+        Log.d(PLAYER_DIAG_TAG, "initializeMediaController() starting")
         playerListener = PlayerListener()
         val sessionToken = SessionToken(application, ComponentName(application, PlaybackService::class.java))
         controllerFuture = MediaController.Builder(application, sessionToken).buildAsync()
         controllerFuture?.addListener({
             val controller = controllerFuture?.get() ?: return@addListener
             mediaController = controller
+            Log.d(PLAYER_DIAG_TAG, "MediaController connected state=${controller.playbackState} playing=${controller.isPlaying} playWhenReady=${controller.playWhenReady} items=${controller.mediaItemCount} currentId=${controller.currentMediaItem?.mediaId}")
             controller.addListener(playerListener)
 
             if (controller.playbackState != Player.STATE_IDLE && controller.currentMediaItem != null) {
@@ -1310,6 +1312,7 @@ class PodcastViewModel(
     }
 
     override fun onCleared() {
+        Log.w(PLAYER_DIAG_TAG, "PodcastViewModel.onCleared episode=${_currentEpisode.value?.id} full=${_showFullPlayer.value} state=${mediaController?.playbackState}")
         super.onCleared()
         mediaController?.removeListener(playerListener)
         PlaybackService.setErrorCallback(null)
