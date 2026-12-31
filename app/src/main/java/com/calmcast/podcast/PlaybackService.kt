@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.os.Build
 import androidx.annotation.OptIn
 import androidx.media3.common.Player
@@ -21,9 +22,8 @@ sealed class PlaybackError {
 }
 
 class PlaybackService : MediaSessionService() {
-    private var mediaSession: MediaSession? = null
-
     companion object {
+        private const val PLAYER_DIAG_TAG = "PodcastPlayerDiag"
         private const val NOTIFICATION_ID = 123
         private const val CHANNEL_ID = "playback_channel"
         private var errorCallback: ((PlaybackException) -> Unit)? = null
@@ -33,12 +33,24 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    private var mediaSession: MediaSession? = null
+
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        Log.d(PLAYER_DIAG_TAG, "PlaybackService.onCreate")
         createNotificationChannel()
 
         val player = ExoPlayer.Builder(this).build()
+        player.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                Log.d(PLAYER_DIAG_TAG, "Service player state=$playbackState playWhenReady=${player.playWhenReady} items=${player.mediaItemCount} currentIndex=${player.currentMediaItemIndex}")
+            }
+
+            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+                Log.d(PLAYER_DIAG_TAG, "Service media transition id=${mediaItem?.mediaId} reason=$reason items=${player.mediaItemCount}")
+            }
+        })
 
         // Configure audio attributes for podcast content
         val audioAttributes = androidx.media3.common.AudioAttributes.Builder()
@@ -96,6 +108,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        val player = mediaSession?.player
+        Log.w(PLAYER_DIAG_TAG, "PlaybackService.onTaskRemoved playWhenReady=${player?.playWhenReady} state=${player?.playbackState} items=${player?.mediaItemCount}")
         mediaSession?.player?.let { player ->
             if (!player.playWhenReady || player.mediaItemCount == 0) {
                 stopSelf()
@@ -107,6 +121,7 @@ class PlaybackService : MediaSessionService() {
         mediaSession
 
     override fun onDestroy() {
+        Log.w(PLAYER_DIAG_TAG, "PlaybackService.onDestroy")
         mediaSession?.run {
             player.release()
             release()
