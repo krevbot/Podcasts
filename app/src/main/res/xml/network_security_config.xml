@@ -5,4 +5,12 @@
         <domain includeSubdomains="true">dts.podtrac.com</domain>
         <domain includeSubdomains="true">traffic.megaphone.fm</domain>
     </domain-config>
+    <domain-config>
+        <domain includeSubdomains="true">media.blubrry.com</domain>
+        <domain includeSubdomains="true">content.blubrry.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/globalsign_r6" />
+        </trust-anchors>
+    </domain-config>
 </network-security-config>
