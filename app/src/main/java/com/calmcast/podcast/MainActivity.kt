@@ -235,8 +235,13 @@ fun CalmCastApp(pipStateHolder: androidx.compose.runtime.MutableState<Boolean>, 
         snapshotFlow { viewModel.playbackError.value }
             .collect { error ->
                 if (error != null) {
+                    val message = when (error) {
+                        is PlaybackError.NetworkError ->
+                            "Couldn\u0027t connect to this episode. Check your connection or try again."
+                        is PlaybackError.GeneralError -> error.message
+                    }
                     val result = snackbarHostState.showSnackbar(
-                        message = "No internet connection. Go to Downloads to play offline episodes.",
+                        message = message,
                         actionLabel = "Downloads"
                     )
                     if (result == com.mudita.mmd.components.snackbar.SnackbarResultMMD.ActionPerformed) {
