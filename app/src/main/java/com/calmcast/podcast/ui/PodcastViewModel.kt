@@ -1300,6 +1300,11 @@ class PodcastViewModel(
 
     private fun registerPlaybackServiceErrorCallback() {
         PlaybackService.setErrorCallback { error ->
+            Log.e(
+                PLAYER_DIAG_TAG,
+                "Playback error code=${error.errorCode} name=${error.errorCodeName} message=${error.message} episode=${_currentEpisode.value?.id} uri=${mediaController?.currentMediaItem?.localConfiguration?.uri}",
+                error
+            )
             val message = when (error.errorCode) {
                 PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
                 PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> {
